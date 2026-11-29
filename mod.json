@@ -1,0 +1,27 @@
+{
+	"geode": "5.8.2",
+	"gd": {
+		"win": "2.2081"
+	},
+	"id": "mikemay.guts-death",
+	"name": "Guts Death",
+	"version": "v1.0.0",
+	"developer": "Mike May",
+	"description": "When you die, you explode into guts.",
+	"settings": {
+		"enabled": {
+			"type": "bool",
+			"name": "Enabled",
+			"default": true
+		},
+		"gore-amount": {
+			"type": "float",
+			"name": "Gore Amount",
+			"description": "Multiplier for how many pieces fly out.",
+			"default": 1.0,
+			"min": 0.2,
+			"max": 4.0,
+			"control": { "slider": true, "arrows": true }
+		}
+	}
+}
