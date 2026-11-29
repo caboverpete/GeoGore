@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/CCScheduler.hpp>
 #include <random>
 #include <vector>
 #include <cmath>
@@ -285,19 +286,29 @@ static void removeSplatter(CCNode* layer) {
     if (auto s = layer->getChildByID("brutal-splatter"_spr)) s->removeFromParent();
 }
 
+// Slow-mo by scaling the delta time the scheduler hands to everything.
+// (GD 2.2 drives CCScheduler::setTimeScale itself for time warp every frame,
+// so setting the time scale directly gets overwritten.)
 static bool s_slowMoActive = false;
+static float s_slowMoSpeed = 1.f;
 
 static void setSlowMo(bool on) {
-    auto sched = CCDirector::sharedDirector()->getScheduler();
     if (on) {
         float speed = (float)Mod::get()->getSettingValue<double>("slow-mo-speed");
-        sched->setTimeScale(std::clamp(speed, 0.05f, 1.f));
+        s_slowMoSpeed = std::clamp(speed, 0.05f, 1.f);
         s_slowMoActive = true;
-    } else if (s_slowMoActive) {
-        sched->setTimeScale(1.f);
+    } else {
         s_slowMoActive = false;
+        s_slowMoSpeed = 1.f;
     }
 }
+
+class $modify(GutsScheduler, CCScheduler) {
+    void update(float dt) {
+        if (s_slowMoActive) dt *= s_slowMoSpeed;
+        CCScheduler::update(dt);
+    }
+};
 
 class $modify(GutsPlayLayer, PlayLayer) {
     void destroyPlayer(PlayerObject* player, GameObject* obj) {
