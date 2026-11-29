@@ -5,13 +5,22 @@
 	},
 	"id": "mikemay.guts-death",
 	"name": "Guts Death",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "Mike May",
 	"description": "When you die, you explode into guts.",
+	"resources": {
+		"files": ["resources/gore.ogg"]
+	},
 	"settings": {
 		"enabled": {
 			"type": "bool",
 			"name": "Enabled",
+			"default": true
+		},
+		"sound": {
+			"type": "bool",
+			"name": "Gore Sound",
+			"description": "Play a squelch/splat sound when you die.",
 			"default": true
 		},
 		"gore-amount": {

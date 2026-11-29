@@ -193,6 +193,10 @@ class $modify(GutsPlayLayer, PlayLayer) {
         float amount = (float)Mod::get()->getSettingValue<double>("gore-amount");
         spawnGuts(m_objectLayer, local, amount);
 
+        if (Mod::get()->getSettingValue<bool>("sound")) {
+            FMODAudioEngine::sharedEngine()->playEffect("gore.ogg"_spr);
+        }
+
         if (Mod::get()->getSettingValue<bool>("slow-mo")) setSlowMo(true);
     }
 
