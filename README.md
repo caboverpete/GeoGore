@@ -1,4 +1,4 @@
-# Guts Death (Geode mod, Windows)
+# GeoGore (Geode mod, Windows)
 
 When you die, you explode into flesh chunks, intestines, bones and blood.
 
@@ -6,7 +6,7 @@ When you die, you explode into flesh chunks, intestines, bones and blood.
 
 1. Push this folder to a GitHub repo.
 2. Actions tab → "Build Geode Mod" runs automatically.
-3. Download the artifact → `mikemay.guts-death.geode`.
+3. Download the artifact → `caboverpete.geogore.geode`.
 4. Copy it to `...\Geometry Dash\geode\mods\` and launch GD (with Geode installed).
 
 ## Option B: build locally on Windows
@@ -18,7 +18,7 @@ winget install GeodeSDK.GeodeCLI
 geode sdk install
 geode sdk install-binaries
 geode profile add        :: point it at GeometryDash.exe
-cd guts-death
+cd geogore
 geode build
 ```
 

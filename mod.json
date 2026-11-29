@@ -3,10 +3,10 @@
 	"gd": {
 		"win": "2.2091"
 	},
-	"id": "mikemay.guts-death",
-	"name": "Guts Death",
-	"version": "v1.3.1",
-	"developer": "Mike May",
+	"id": "caboverpete.geogore",
+	"name": "GeoGore",
+	"version": "v1.4.0",
+	"developer": "caboverpete",
 	"description": "When you die, you explode into guts.",
 	"resources": {
 		"files": ["resources/gore.ogg", "resources/riff.ogg", "resources/voice.ogg"],

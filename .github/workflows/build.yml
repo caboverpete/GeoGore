@@ -45,7 +45,7 @@ jobs:
           name: GeoGore ${{ steps.ver.outputs.tag }}
           overwrite_files: true
           body: |
-            Windows build of GeoGore (Guts Death). When you die, you explode into guts.
+            Windows build of GeoGore. When you die, you explode into guts.
 
-            **Install:** download `mikemay.guts-death.geode` and copy it to `Geometry Dash\geode\mods\`. Requires Geode.
+            **Install:** download `caboverpete.geogore.geode` and copy it to `Geometry Dash\geode\mods\`. Requires Geode. If you had the old "Guts Death" mod, delete `mikemay.guts-death.geode` first.
           files: out/**/*.geode
