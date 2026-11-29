@@ -323,6 +323,16 @@ class $modify(GutsPlayLayer, PlayLayer) {
         if (Mod::get()->getSettingValue<bool>("sound")) {
             FMODAudioEngine::sharedEngine()->playEffect("gore.ogg"_spr);
         }
+        if (Mod::get()->getSettingValue<bool>("voice")) {
+            // land with the splatter (0.33s of game time; stretched by slow-mo)
+            this->runAction(CCSequence::create(
+                CCDelayTime::create(0.33f),
+                CallFuncExt::create([]() {
+                    FMODAudioEngine::sharedEngine()->playEffect("voice.ogg"_spr);
+                }),
+                nullptr
+            ));
+        }
         if (Mod::get()->getSettingValue<bool>("riff")) {
             FMODAudioEngine::sharedEngine()->playEffect("riff.ogg"_spr);
         }
