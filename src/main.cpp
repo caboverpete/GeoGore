@@ -160,8 +160,76 @@ static void spawnGuts(CCNode* parent, CCPoint pos, float amount) {
     }
 }
 
+// Drip tips in splatter.png, as offsets from the image center (fraction of width/height, y up)
+static const CCPoint kDripTips[] = {
+    {-0.291f, -0.304f},
+    {-0.239f, -0.351f},
+    {-0.147f, -0.384f},
+    {-0.110f, -0.421f},
+    {0.017f, -0.406f},
+    {0.050f, -0.385f},
+    {0.086f, -0.343f},
+    {0.130f, -0.274f},
+    {0.195f, -0.163f},
+    {0.239f, -0.149f},
+    {0.359f, -0.125f}
+};
+
+// A blood drip that runs down from the splat, then lets go and falls.
+// Lives as a child of the splat sprite (content-space units).
+class DripNode : public CCDrawNode {
+    float m_len = 40.f, m_r = 2.f, m_delay = 0.f, m_age = 0.f;
+    float m_dropR = 2.f;      // falling droplet radius (object-layer units)
+    bool m_dropped = false;
+public:
+    static DripNode* create(float len, float r, float delay, float dropR) {
+        auto ret = new DripNode();
+        if (ret->init()) {
+            ret->m_len = len; ret->m_r = r; ret->m_delay = delay; ret->m_dropR = dropR;
+            ret->autorelease();
+            return ret;
+        }
+        delete ret;
+        return nullptr;
+    }
+    void onEnter() override { CCDrawNode::onEnter(); this->scheduleUpdate(); }
+    void update(float dt) override {
+        m_age += dt;
+        float t = m_age - m_delay;
+        this->clear();
+        if (t <= 0) return;
+        float L, off = 0.f, thick = 1.f;
+        if (t < 0.3f) {                       // running down (accelerating)
+            float g = t / 0.3f; L = m_len * g * g;
+        } else {                              // let go and fall away
+            float f = std::min(1.f, (t - 0.3f) / 0.2f);
+            L = m_len; off = m_len * 1.8f * f * f; thick = 1.f - f;
+            if (!m_dropped) {
+                m_dropped = true;
+                // drop a real blood droplet into the level
+                auto splat = this->getParent();
+                auto layer = splat ? splat->getParent() : nullptr;
+                if (layer) {
+                    CCPoint w = this->convertToWorldSpace({0, -L});
+                    if (auto drop = GutPiece::create({0, -60.f}, 0, 0.6f)) {
+                        drop->drawDrop(m_dropR);
+                        drop->setPosition(layer->convertToNodeSpace(w));
+                        layer->addChild(drop, 10000);
+                    }
+                }
+            }
+        }
+        if (thick <= 0.f) return;
+        static const ccColor4F kDrip = {0.72f, 0.03f, 0.05f, 1.f};
+        float r = m_r * std::max(thick, 0.05f);
+        this->drawSegment({0, -off}, {0, -off - L}, r, kDrip);
+        this->drawDot({0, -off - L}, r * 1.3f, kDrip);
+    }
+};
+
 // Splatter lives in the object layer just BEHIND the guts (z 9999 vs 10000),
-// splashes out of the death point and settles upper-right so the burst stays visible.
+// splashes out of the death point, settles upper-right so the burst stays visible,
+// then slides/stretches down and fades while blood runs and drips off it.
 static void showSplatter(CCNode* objLayer, CCPoint deathLocal) {
     auto spr = CCSprite::create("splatter.png"_spr);
     if (!spr) return;
@@ -173,26 +241,41 @@ static void showSplatter(CCNode* objLayer, CCPoint deathLocal) {
     float k = std::max(0.01f, (x100.x - o.x) / 100.f);
     CCPoint target = objLayer->convertToNodeSpace({win.width * 0.64f, win.height * 0.70f});
 
-    float base = 300.f / spr->getContentSize().width * k;   // ~300 points wide on screen
+    auto cs = spr->getContentSize();
+    float base = 300.f / cs.width * k;   // ~300 points wide on screen
     spr->setID("brutal-splatter"_spr);
     spr->setPosition(deathLocal);
     spr->setScale(base * 0.15f);
     spr->setOpacity(0);
     objLayer->addChild(spr, 9999);
 
+    auto addDrips = CallFuncExt::create([spr, cs, base, k]() {
+        float toContent = k / base;      // screen points -> sprite content units
+        for (auto const& tip : kDripTips) {
+            float len = rnd(25.f, 70.f), r = rnd(1.3f, 2.3f);
+            auto drip = DripNode::create(len * toContent, r * toContent, rnd(0.f, 0.06f), r * 1.3f * k);
+            if (!drip) continue;
+            drip->setPosition({cs.width * (0.5f + tip.x), cs.height * (0.5f + tip.y + 0.012f)});
+            spr->addChild(drip, 1);
+        }
+    });
+
     spr->runAction(CCSequence::create(
-        CCDelayTime::create(0.12f),
+        CCDelayTime::create(0.08f),
         CCSpawn::create(
             CCFadeTo::create(0.05f, 225),
-            CCEaseOut::create(CCMoveTo::create(0.3f, target), 3.f),
-            CCEaseBackOut::create(CCScaleTo::create(0.3f, base)),
+            CCEaseOut::create(CCMoveTo::create(0.25f, target), 3.f),
+            CCEaseBackOut::create(CCScaleTo::create(0.25f, base)),
             nullptr
         ),
+        addDrips,
         CCSpawn::create(
-            CCMoveBy::create(0.55f, {0, -25.f * k}),
-            CCSequence::create(CCDelayTime::create(0.3f), CCFadeOut::create(0.25f), nullptr),
+            CCMoveBy::create(0.55f, {0, -30.f * k}),
+            CCScaleTo::create(0.55f, base, base * 1.12f),
+            CCSequence::create(CCDelayTime::create(0.19f), CCFadeOut::create(0.33f), nullptr),
             nullptr
         ),
+        CCDelayTime::create(0.15f),
         CCRemoveSelf::create(),
         nullptr
     ));
