@@ -1,11 +1,11 @@
 {
-	"geode": "5.8.2",
+	"geode": "6.1.0",
 	"gd": {
-		"win": "2.2081"
+		"win": "2.2091"
 	},
 	"id": "mikemay.guts-death",
 	"name": "Guts Death",
-	"version": "v1.0.0",
+	"version": "v1.0.1",
 	"developer": "Mike May",
 	"description": "When you die, you explode into guts.",
 	"settings": {
