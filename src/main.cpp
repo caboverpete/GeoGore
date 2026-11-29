@@ -160,25 +160,39 @@ static void spawnGuts(CCNode* parent, CCPoint pos, float amount) {
     }
 }
 
-static void showSplatter(CCNode* layer) {
+// Splatter lives in the object layer just BEHIND the guts (z 9999 vs 10000),
+// splashes out of the death point and settles upper-right so the burst stays visible.
+static void showSplatter(CCNode* objLayer, CCPoint deathLocal) {
     auto spr = CCSprite::create("splatter.png"_spr);
     if (!spr) return;
     auto win = CCDirector::sharedDirector()->getWinSize();
-    float base = 340.f / spr->getContentSize().width;   // ~340 points wide on screen
+
+    // screen -> object-layer conversion (handles camera zoom)
+    CCPoint o = objLayer->convertToNodeSpace({0, 0});
+    CCPoint x100 = objLayer->convertToNodeSpace({100, 0});
+    float k = std::max(0.01f, (x100.x - o.x) / 100.f);
+    CCPoint target = objLayer->convertToNodeSpace({win.width * 0.64f, win.height * 0.70f});
+
+    float base = 300.f / spr->getContentSize().width * k;   // ~300 points wide on screen
     spr->setID("brutal-splatter"_spr);
-    spr->setPosition({win.width / 2, win.height / 2 + 10.f});
-    spr->setScale(base * 1.6f);
+    spr->setPosition(deathLocal);
+    spr->setScale(base * 0.15f);
     spr->setOpacity(0);
-    layer->addChild(spr, 10000);
+    objLayer->addChild(spr, 9999);
+
     spr->runAction(CCSequence::create(
-        CCDelayTime::create(0.05f),
+        CCDelayTime::create(0.12f),
         CCSpawn::create(
-            CCFadeTo::create(0.05f, 255),
-            CCEaseBackOut::create(CCScaleTo::create(0.25f, base)),
+            CCFadeTo::create(0.05f, 225),
+            CCEaseOut::create(CCMoveTo::create(0.3f, target), 3.f),
+            CCEaseBackOut::create(CCScaleTo::create(0.3f, base)),
             nullptr
         ),
-        CCDelayTime::create(0.45f),
-        CCFadeOut::create(0.2f),
+        CCSpawn::create(
+            CCMoveBy::create(0.55f, {0, -25.f * k}),
+            CCSequence::create(CCDelayTime::create(0.3f), CCFadeOut::create(0.25f), nullptr),
+            nullptr
+        ),
         CCRemoveSelf::create(),
         nullptr
     ));
@@ -221,7 +235,7 @@ class $modify(GutsPlayLayer, PlayLayer) {
         float amount = (float)Mod::get()->getSettingValue<double>("gore-amount");
         spawnGuts(m_objectLayer, local, amount);
 
-        if (Mod::get()->getSettingValue<bool>("splatter")) showSplatter(this);
+        if (Mod::get()->getSettingValue<bool>("splatter")) showSplatter(m_objectLayer, local);
 
         if (Mod::get()->getSettingValue<bool>("sound")) {
             FMODAudioEngine::sharedEngine()->playEffect("gore.ogg"_spr);
@@ -233,7 +247,7 @@ class $modify(GutsPlayLayer, PlayLayer) {
     // Back to normal speed on respawn / restart / leaving the level
     void resetLevel() {
         setSlowMo(false);
-        removeSplatter(this);
+        if (m_objectLayer) removeSplatter(m_objectLayer);
         PlayLayer::resetLevel();
     }
 
