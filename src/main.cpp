@@ -323,6 +323,9 @@ class $modify(GutsPlayLayer, PlayLayer) {
         if (Mod::get()->getSettingValue<bool>("sound")) {
             FMODAudioEngine::sharedEngine()->playEffect("gore.ogg"_spr);
         }
+        if (Mod::get()->getSettingValue<bool>("riff")) {
+            FMODAudioEngine::sharedEngine()->playEffect("riff.ogg"_spr);
+        }
 
         if (Mod::get()->getSettingValue<bool>("slow-mo")) setSlowMo(true);
     }

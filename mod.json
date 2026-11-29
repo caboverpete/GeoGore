@@ -9,7 +9,7 @@
 	"developer": "Mike May",
 	"description": "When you die, you explode into guts.",
 	"resources": {
-		"files": ["resources/gore.ogg"],
+		"files": ["resources/gore.ogg", "resources/riff.ogg"],
 		"sprites": ["resources/splatter.png"]
 	},
 	"settings": {
@@ -22,6 +22,12 @@
 			"type": "bool",
 			"name": "Brutal Death Splatter",
 			"description": "Splash a 'BRUTAL DEATH' blood splatter on screen when you die.",
+			"default": true
+		},
+		"riff": {
+			"type": "bool",
+			"name": "Death Metal Riff",
+			"description": "Play a short death metal riff when you die.",
 			"default": true
 		},
 		"sound": {
