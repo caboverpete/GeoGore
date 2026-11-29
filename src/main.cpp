@@ -160,6 +160,34 @@ static void spawnGuts(CCNode* parent, CCPoint pos, float amount) {
     }
 }
 
+static void showSplatter(CCNode* layer) {
+    auto spr = CCSprite::create("splatter.png"_spr);
+    if (!spr) return;
+    auto win = CCDirector::sharedDirector()->getWinSize();
+    float base = 340.f / spr->getContentSize().width;   // ~340 points wide on screen
+    spr->setID("brutal-splatter"_spr);
+    spr->setPosition({win.width / 2, win.height / 2 + 10.f});
+    spr->setScale(base * 1.6f);
+    spr->setOpacity(0);
+    layer->addChild(spr, 10000);
+    spr->runAction(CCSequence::create(
+        CCDelayTime::create(0.05f),
+        CCSpawn::create(
+            CCFadeTo::create(0.05f, 255),
+            CCEaseBackOut::create(CCScaleTo::create(0.25f, base)),
+            nullptr
+        ),
+        CCDelayTime::create(0.45f),
+        CCFadeOut::create(0.2f),
+        CCRemoveSelf::create(),
+        nullptr
+    ));
+}
+
+static void removeSplatter(CCNode* layer) {
+    if (auto s = layer->getChildByID("brutal-splatter"_spr)) s->removeFromParent();
+}
+
 static bool s_slowMoActive = false;
 
 static void setSlowMo(bool on) {
@@ -193,6 +221,8 @@ class $modify(GutsPlayLayer, PlayLayer) {
         float amount = (float)Mod::get()->getSettingValue<double>("gore-amount");
         spawnGuts(m_objectLayer, local, amount);
 
+        if (Mod::get()->getSettingValue<bool>("splatter")) showSplatter(this);
+
         if (Mod::get()->getSettingValue<bool>("sound")) {
             FMODAudioEngine::sharedEngine()->playEffect("gore.ogg"_spr);
         }
@@ -203,6 +233,7 @@ class $modify(GutsPlayLayer, PlayLayer) {
     // Back to normal speed on respawn / restart / leaving the level
     void resetLevel() {
         setSlowMo(false);
+        removeSplatter(this);
         PlayLayer::resetLevel();
     }
 

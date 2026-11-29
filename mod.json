@@ -5,16 +5,23 @@
 	},
 	"id": "mikemay.guts-death",
 	"name": "Guts Death",
-	"version": "v1.2.0",
+	"version": "v1.3.0",
 	"developer": "Mike May",
 	"description": "When you die, you explode into guts.",
 	"resources": {
-		"files": ["resources/gore.ogg"]
+		"files": ["resources/gore.ogg"],
+		"sprites": ["resources/splatter.png"]
 	},
 	"settings": {
 		"enabled": {
 			"type": "bool",
 			"name": "Enabled",
+			"default": true
+		},
+		"splatter": {
+			"type": "bool",
+			"name": "Brutal Death Splatter",
+			"description": "Splash a 'BRUTAL DEATH' blood splatter on screen when you die.",
 			"default": true
 		},
 		"sound": {
@@ -42,7 +49,7 @@
 			"type": "float",
 			"name": "Slow Motion Speed",
 			"description": "Game speed during the death (1.0 = normal). Lower = slower, and the respawn takes longer too.",
-			"default": 0.3,
+			"default": 0.2,
 			"min": 0.1,
 			"max": 1.0,
 			"control": { "slider": true, "arrows": true }
