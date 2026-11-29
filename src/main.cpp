@@ -3,6 +3,7 @@
 #include <random>
 #include <vector>
 #include <cmath>
+#include <algorithm>
 
 using namespace geode::prelude;
 
@@ -159,6 +160,20 @@ static void spawnGuts(CCNode* parent, CCPoint pos, float amount) {
     }
 }
 
+static bool s_slowMoActive = false;
+
+static void setSlowMo(bool on) {
+    auto sched = CCDirector::sharedDirector()->getScheduler();
+    if (on) {
+        float speed = (float)Mod::get()->getSettingValue<double>("slow-mo-speed");
+        sched->setTimeScale(std::clamp(speed, 0.05f, 1.f));
+        s_slowMoActive = true;
+    } else if (s_slowMoActive) {
+        sched->setTimeScale(1.f);
+        s_slowMoActive = false;
+    }
+}
+
 class $modify(GutsPlayLayer, PlayLayer) {
     void destroyPlayer(PlayerObject* player, GameObject* obj) {
         bool wasDead = player && player->m_isDead;
@@ -177,5 +192,23 @@ class $modify(GutsPlayLayer, PlayLayer) {
 
         float amount = (float)Mod::get()->getSettingValue<double>("gore-amount");
         spawnGuts(m_objectLayer, local, amount);
+
+        if (Mod::get()->getSettingValue<bool>("slow-mo")) setSlowMo(true);
+    }
+
+    // Back to normal speed on respawn / restart / leaving the level
+    void resetLevel() {
+        setSlowMo(false);
+        PlayLayer::resetLevel();
+    }
+
+    void onQuit() {
+        setSlowMo(false);
+        PlayLayer::onQuit();
+    }
+
+    void levelComplete() {
+        setSlowMo(false);
+        PlayLayer::levelComplete();
     }
 };
